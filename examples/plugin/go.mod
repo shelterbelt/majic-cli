@@ -5,7 +5,7 @@ go 1.25.0
 replace github.com/shelterbelt/majic-cli/majic => ../../majic
 
 require (
-	github.com/shelterbelt/majic-cli/majic v1.0.1
+	github.com/shelterbelt/majic-cli/majic v1.0.2
 	github.com/spf13/cobra v1.9.1
 )
 
