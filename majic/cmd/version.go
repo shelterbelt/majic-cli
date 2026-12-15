@@ -17,7 +17,7 @@ var versionCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		appConfig := core.Config()
 		appConfig.ApplyFlags(cmd.Flags())
-		core.Output().NormalOutput("majic CLI 1.0.0")
+		core.Output().NormalOutput("majic CLI 1.0.2")
 		core.Output().NormalOutput("Plugins directory: " + appConfig.Get(core.ConfigKeyPluginsDir).(string))
 		core.Output().NormalOutput("Input directory: " + appConfig.Get(core.ConfigKeyInputDir).(string))
 		core.Output().NormalOutput("Output directory: " + appConfig.Get(core.ConfigKeyOutputDir).(string))

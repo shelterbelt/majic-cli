@@ -1,13 +1,11 @@
 module github.com/shelterbelt/majic-cli/examples/plugin/myplugin
 
-go 1.24
-
-toolchain go1.24.3
+go 1.25.0
 
 replace github.com/shelterbelt/majic-cli/majic => ../../majic
 
 require (
-	github.com/shelterbelt/majic-cli/majic v1.0.1
+	github.com/shelterbelt/majic-cli/majic v1.0.2
 	github.com/spf13/cobra v1.9.1
 )
 

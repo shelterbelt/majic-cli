@@ -90,8 +90,16 @@ Build the application as a plugin using:
 
 ```
 go build -buildmode=plugin
-``` 
+```
 
-and copy the resulting `*.so` binary to **majic's** plugins directory (default: `~/.majic/plugins`).
+On macOS, link the plugin externally without chained fixups. Otherwise `majic` may fail to start with `chained fixups, seg_count does not match number of segments`:
+
+```
+go build -buildmode=plugin -ldflags='-linkmode=external -extldflags=-Wl,-no_fixup_chains'
+```
+
+The **majic** executable and every plugin must be built with the same Go version and the same versions of shared dependencies, so rebuild them together.
+
+Then copy the resulting `*.so` binary to **majic's** plugins directory (default: `~/.majic/plugins`).
 
 A sample plugin implementation is included in [examples](./examples)
