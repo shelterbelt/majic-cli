@@ -108,6 +108,8 @@ A sample plugin implementation is included in [examples](./examples)
 
 Releases of the repository are tagged `vX.Y.Z`. The Go module lives in the `majic/` folder, so Go reads its versions from `majic/vX.Y.Z` tags. A push or merge to `main` deploys and publishes nothing.
 
+Every pull request and every push to `main` ends in one check, `ci-ok`. With Go 1.26 on Linux it builds and vets the CLI, then vets the example plugin and builds it as a plugin. `ci-ok` is red when a step fails or a job is skipped, and merging to `main` needs a pull request with a green `ci-ok`.
+
 ### Left out
 
 | Step | Why |
