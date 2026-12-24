@@ -1,0 +1,57 @@
+name: ci
+
+# The merge gate: ci-ok is the one check that says whether a change is good.
+# It builds and checks only. It uses no secrets and publishes nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Not read from go.mod: the version there is no longer supported.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+          cache-dependency-path: |
+            majic/go.sum
+            examples/plugin/go.sum
+      - name: Build CLI
+        working-directory: majic
+        run: go build ./...
+      - name: Vet CLI
+        working-directory: majic
+        run: go vet ./...
+      - name: Vet example plugin
+        working-directory: examples/plugin
+        run: go vet ./...
+      - name: Build example plugin
+        working-directory: examples/plugin
+        run: go build -buildmode=plugin -o "$RUNNER_TEMP/example-plugin.so" .
+
+  # needs must name every other job in this workflow.
+  ci-ok:
+    needs: [build]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: shelterbelt/ci-workflows/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
