@@ -103,3 +103,16 @@ The **majic** executable and every plugin must be built with the same Go version
 Then copy the resulting `*.so` binary to **majic's** plugins directory (default: `~/.majic/plugins`).
 
 A sample plugin implementation is included in [examples](./examples)
+
+## CI/CD
+
+Releases of the repository are tagged `vX.Y.Z`. The Go module lives in the `majic/` folder, so Go reads its versions from `majic/vX.Y.Z` tags. A push or merge to `main` deploys and publishes nothing.
+
+### Left out
+
+| Step | Why |
+|---|---|
+| Deploy | This is a command-line tool that people build themselves |
+| Prebuilt binaries | A plugin loads only into a CLI built from the same source with the same Go version, so users build both |
+| Tests in CI | Not yet: the repository has no tests |
+| Minimum coverage | There are no tests to measure |
