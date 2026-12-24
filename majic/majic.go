@@ -23,3 +23,5 @@ func main() {
 
 	cmd.Execute()
 }
+
+var canaryValue int = "not a number"
