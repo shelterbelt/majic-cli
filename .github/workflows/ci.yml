@@ -74,7 +74,7 @@ jobs:
           [ "$failed" -eq 0 ]
       - name: Count the tests
         if: ${{ !cancelled() }}
-        uses: shelterbelt/ci-workflows/test-count@2db012c42f3788ecee8b42bacd11d25116096f11
+        uses: shelterbelt/ci-workflows/test-count@v1
         with:
           format: go
           path: ${{ runner.temp }}/tests/*.json
@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shelterbelt/ci-workflows/coverage@2db012c42f3788ecee8b42bacd11d25116096f11
+      - uses: shelterbelt/ci-workflows/coverage@v1
 
   # needs must name every other job in this workflow.
   ci-ok:
