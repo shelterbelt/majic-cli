@@ -1,7 +1,7 @@
 name: ci
 
 # The merge gate: ci-ok is the one check that says whether a change is good.
-# It builds and checks only. It uses no secrets and publishes nothing.
+# It builds, tests and checks only. It uses no secrets and publishes nothing.
 on:
   pull_request:
   push:
@@ -41,12 +41,112 @@ jobs:
         working-directory: examples/plugin
         run: go vet ./...
       - name: Build example plugin
+        id: example
         working-directory: examples/plugin
         run: go build -buildmode=plugin -o "$RUNNER_TEMP/example-plugin.so" .
+      # Both modules are tested, also after one has failed, so that one run shows
+      # all failures. A test file in a new place needs no change here.
+      - name: Test CLI and example plugin
+        id: test
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/tests" "$RUNNER_TEMP/coverage"
+          failed=0
+          for dir in majic examples/plugin; do
+            name="$(basename "$dir")"
+            echo "Module: $dir"
+            report="$RUNNER_TEMP/tests/$name.json"
+            if ! (cd "$dir" && go test -json -coverprofile="$RUNNER_TEMP/coverage/$name.out" ./... >"$report"); then
+              failed=1
+              # Test names and output are not to be read as runner commands.
+              token="tests-$$-${RANDOM}${RANDOM}"
+              echo "::stop-commands::${token}"
+              jq -js '
+                [ .[] | select(.Action == "fail") | [.Package, .Test] ] as $failed
+                | .[]
+                | select(.Action == "build-output"
+                         or (.Action == "output" and ([.Package, .Test] | IN($failed[]))))
+                | .Output' "$report" || cat "$report"
+              echo
+              echo "::${token}::"
+            fi
+          done
+          [ "$failed" -eq 0 ]
+      - name: Count the tests
+        if: ${{ !cancelled() }}
+        uses: shelterbelt/ci-workflows/test-count@v1
+        with:
+          format: go
+          path: ${{ runner.temp }}/tests/*.json
+          outcome: ${{ steps.test.outcome }}
+          label: go
+      - name: Keep the coverage files for the coverage job
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-go
+          path: ${{ runner.temp }}/coverage/
+          if-no-files-found: ignore
+          retention-days: 1
+      # The CLI exits 0 when a plugin does not register or names a command that
+      # it does not have, so its output is read as well. Only --help is run, with
+      # an empty home folder.
+      - name: Load the example plugin into the CLI
+        if: ${{ !cancelled() && steps.example.outcome == 'success' }}
+        shell: bash
+        run: |
+          (cd majic && go build -o "$RUNNER_TEMP/majic" .)
+          home="$(mktemp -d "$RUNNER_TEMP/home.XXXXXX")"
+          mkdir -p "$home/.majic/plugins"
+          cp "$RUNNER_TEMP/example-plugin.so" "$home/.majic/plugins/"
+          status=0
+          HOME="$home" "$RUNNER_TEMP/majic" --help >"$home/help.txt" 2>&1 || status=$?
+          # What the plugin prints is not to be read as a runner command.
+          token="load-$$-${RANDOM}${RANDOM}"
+          echo "::stop-commands::${token}"
+          cat "$home/help.txt"
+          echo
+          echo "::${token}::"
+          if [ "$status" -ne 0 ]; then
+            echo "majic --help failed with exit status $status" >&2
+            exit 1
+          fi
+          if grep -qE '^(Failed to load plugin:|Warning:)' "$home/help.txt"; then
+            echo "majic reports a load problem" >&2
+            exit 1
+          fi
+          listed="$(awk '
+            /^Available Commands:/ { inside = 1; next }
+            inside && !/^  / { inside = 0 }
+            inside { print $1 }' "$home/help.txt")"
+          for command in files sayhi; do
+            if ! grep -qx "$command" <<<"$listed"; then
+              echo "The example plugin did not add the command $command" >&2
+              exit 1
+            fi
+          done
+          echo "The example plugin loads and adds the commands files and sayhi"
+
+  # Runs no code from the change under test, so it alone may write a comment.
+  # A coverage figure never makes it fail.
+  coverage:
+    needs: [build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shelterbelt/ci-workflows/coverage@v1
 
   # needs must name every other job in this workflow.
   ci-ok:
-    needs: [build]
+    needs: [build, coverage]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
