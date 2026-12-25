@@ -108,7 +108,7 @@ A sample plugin implementation is included in [examples](./examples)
 
 Releases of the repository are tagged `vX.Y.Z`. The Go module lives in the `majic/` folder, so Go reads its versions from `majic/vX.Y.Z` tags. A push or merge to `main` deploys and publishes nothing.
 
-Every pull request and every push to `main` ends in one check, `ci-ok`. With Go 1.26 on Linux it builds and vets the CLI, then vets the example plugin and builds it as a plugin. `ci-ok` is red when a step fails or a job is skipped, and merging to `main` needs a pull request with a green `ci-ok`.
+Every pull request and every push to `main` ends in one check, `ci-ok`. With Go 1.26 on Linux it builds and vets the CLI, then vets the example plugin and builds it as a plugin. It runs the tests of both and states how many ran (there are none yet, so the count is zero), and shows their coverage in the run summary and in a pull request comment. It then loads the example plugin into the CLI built from the same source: the plugin must load without a warning and add the commands `files` and `sayhi`. `ci-ok` is red when a step fails or a job is skipped, and merging to `main` needs a pull request with a green `ci-ok`.
 
 ### Left out
 
@@ -116,5 +116,4 @@ Every pull request and every push to `main` ends in one check, `ci-ok`. With Go 
 |---|---|
 | Deploy | This is a command-line tool that people build themselves |
 | Prebuilt binaries | A plugin loads only into a CLI built from the same source with the same Go version, so users build both |
-| Tests in CI | Not yet: the repository has no tests |
-| Minimum coverage | There are no tests to measure |
+| Minimum coverage | Coverage is reported without a required level |
