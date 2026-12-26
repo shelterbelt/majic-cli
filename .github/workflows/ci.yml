@@ -142,7 +142,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: shelterbelt/ci-workflows/coverage@v1
+      - uses: shelterbelt/ci-workflows/coverage@dd651634e36dc1cc9e691f24bb743e7b63df43f1
 
   # needs must name every other job in this workflow.
   ci-ok:
