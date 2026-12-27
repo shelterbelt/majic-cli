@@ -48,30 +48,11 @@ jobs:
       # all failures. A test file in a new place needs no change here.
       - name: Test CLI and example plugin
         id: test
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/tests" "$RUNNER_TEMP/coverage"
-          failed=0
-          for dir in majic examples/plugin; do
-            name="$(basename "$dir")"
-            echo "Module: $dir"
-            report="$RUNNER_TEMP/tests/$name.json"
-            if ! (cd "$dir" && go test -json -coverprofile="$RUNNER_TEMP/coverage/$name.out" ./... >"$report"); then
-              failed=1
-              # Test names and output are not to be read as runner commands.
-              token="tests-$$-${RANDOM}${RANDOM}"
-              echo "::stop-commands::${token}"
-              jq -js '
-                [ .[] | select(.Action == "fail") | [.Package, .Test] ] as $failed
-                | .[]
-                | select(.Action == "build-output"
-                         or (.Action == "output" and ([.Package, .Test] | IN($failed[]))))
-                | .Output' "$report" || cat "$report"
-              echo
-              echo "::${token}::"
-            fi
-          done
-          [ "$failed" -eq 0 ]
+        uses: shelterbelt/ci-workflows/go-test@409225acc09bc9b9e79cdffbb25898d4f7ce6f69
+        with:
+          modules: |
+            majic
+            examples/plugin
       - name: Count the tests
         if: ${{ !cancelled() }}
         uses: shelterbelt/ci-workflows/test-count@v1
@@ -152,6 +133,6 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
-      - uses: shelterbelt/ci-workflows/gate@v1
+      - uses: shelterbelt/ci-workflows/gate@409225acc09bc9b9e79cdffbb25898d4f7ce6f69
         with:
           needs: ${{ toJSON(needs) }}
