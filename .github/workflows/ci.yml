@@ -186,6 +186,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      # Reads the earlier runs of this workflow, to judge a push from the last pass.
+      actions: read
       checks: read
       pull-requests: read
       # Without it GitHub refuses the list of CodeQL's analyses and alerts.
