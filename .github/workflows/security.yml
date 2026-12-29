@@ -70,6 +70,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+      # Reads the push runs, to warn when a red push is about to be forgotten.
+      actions: read
       checks: read
       pull-requests: read
       # Without it GitHub refuses the list of CodeQL's analyses and alerts.
