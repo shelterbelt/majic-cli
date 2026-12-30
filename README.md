@@ -155,6 +155,34 @@ an alert in GitHub's Security tab does not turn the check green.
 For CodeQL it holds alert numbers only. Those findings do not turn the check
 red; the summary of the weekly run lists them.
 
+### Dependency updates
+
+Renovate reads `renovate.json` and, once it is switched on for this repository,
+looks for new versions weekly: the Go modules that `majic/go.mod` requires, the
+runner images and the GitHub Actions. It proposes a version after it has been
+out for seven days. A security fix that GitHub raises an alert for can come at
+any time, without that wait.
+
+| Update | What happens |
+|---|---|
+| Patch and minor versions of Go modules | One pull request for all of them, which merges itself when `ci-ok` is green |
+| Major versions, and minor versions of a `0.x` module | Waits for you, one pull request each |
+| GitHub Actions and runner images | Waits for you |
+| A new minor version of Go in the workflows | Waits for you |
+
+**A merge deploys and publishes nothing.** The plugins and a `go install` get
+the new versions only after you publish the next `majic/vX.Y.Z` tag.
+
+The example plugin takes `majic` and the packages it shares with it from the CLI
+module, through the `replace` line of its `go.mod`. The bot does not update them
+there on their own: it runs `go mod tidy` in the example after it has updated
+the CLI. A security fix may still be offered for the example itself; if that
+pull request is red at the example, run `go mod tidy` in `examples/plugin` on
+its branch.
+
+A module that an update needs moves with it, also a `0.x` module, and the `go`
+line of `go.mod` moves up when a new version asks for a newer Go.
+
 ### Left out
 
 | Step | Why |
