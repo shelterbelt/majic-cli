@@ -1,11 +1,24 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Weekly. Patch and minor updates of both Go modules merge themselves on a green check.",
+  "description": "Weekly. Patch and minor updates of both Go modules merge themselves on a green check. The example plugin follows the CLI module.",
   "extends": [
     "github>shelterbelt/ci-workflows//renovate/base#v1",
     "github>shelterbelt/ci-workflows//renovate/safe#v1",
     "github>shelterbelt/ci-workflows//renovate/held#v1"
   ],
-  "postUpdateOptions": ["gomodTidy"],
-  "ignorePaths": ["**/node_modules/**"]
+  "postUpdateOptions": ["gomodTidy", "gomodTidyAll"],
+  "ignorePaths": ["**/node_modules/**"],
+  "packageRules": [
+    {
+      "description": "The example plugin takes these from the CLI module through its replace line. An update of its own would leave it out of step with the CLI, so gomodTidyAll moves them after the CLI's",
+      "matchFileNames": ["examples/**"],
+      "matchPackageNames": [
+        "github.com/shelterbelt/majic-cli/majic",
+        "github.com/spf13/cobra",
+        "github.com/spf13/pflag",
+        "github.com/magiconair/properties"
+      ],
+      "enabled": false
+    }
+  ]
 }
