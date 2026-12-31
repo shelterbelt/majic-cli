@@ -18,7 +18,7 @@ concurrency:
 jobs:
   # As in ci.yml, with the same names, inputs and CodeQL categories.
   codeql:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -66,7 +66,7 @@ jobs:
   security:
     needs: [codeql]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     permissions:
       contents: read
@@ -111,7 +111,7 @@ jobs:
   # part in the verdict, because Trivy decides that in security. govulncheck
   # ends with 3 when it found something, which is no failure here.
   govulncheck:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       contents: read
